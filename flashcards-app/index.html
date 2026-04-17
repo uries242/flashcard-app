@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script defer src="./script.js"></script>
+  <link rel="stylesheet" href="./style.css" />
+  <title></title>
+</head>
+
+<body>
+
+  <header class="app-header">
+    <div class="logo">
+      <span class="logo-icon" aria-hidden="true">🃏</span>
+      <span class="logo-text">FlipIt</span>
+    </div>
+    <nav aria-label="Main navigation">
+      <button class="nav-btn" id="nav-decks" onclick="showView('decks')">My Decks</button>
+    </nav>
+  </header>
+
+
+  <main id="view-decks" class="view" aria-label="My Decks"></main>
+
+  <section id="view-decks" class="view" aria-label="My Decks">
+
+    <div class="view-header">
+      <h1>My Decks</h1>
+      <button class="btn btn-primary" onclick="openDeckModal()">+ New Deck</button>
+    </div>
+
+    <div id="decks-grid" class="decks-grid" role="list"></div>
+
+    <div id="empty-decks" class="empty-state" hidden>
+      <p class="empty-icon" aria-hidden="true">📭</p>
+      <p>No decks yet. Create your first one!</p>
+      <button class="btn btn-primary" onclick="openDeckModal()">Create a Deck</button>
+    </div>
+
+    <div class="view-header">
+      <button class="btn btn-ghost" onclick="showView('decks')">← Back</button>
+      <div class="header-actions">
+        <button class="btn btn-outline" onclick="startStudy()">Study</button>
+        <button class="btn btn-primary" onclick="openCardModal()">+ Card</button>
+      </div>
+    </div>
+
+
+     <div class="deck-meta">
+        <h2 id="cards-deck-title"></h2>
+        <p id="cards-deck-count"></p>
+        <div class="deck-meta-actions">
+          <button class="btn btn-sm btn-outline" onclick="openDeckModal(true)">Edit Deck</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteDeck()">Delete Deck</button>
+        </div>
+      </div>
+ 
+      <!-- Search bar -->
+      <div class="search-bar">
+        <label for="card-search" class="sr-only">Search cards</label>
+        <input
+          type="search"
+          id="card-search"
+          placeholder="Search cards..."
+          oninput="filterCards(this.value)"
+          aria-label="Search cards in this deck"
+        />
+      </div>
+ 
+      <!-- Cards list renders here -->
+      <div id="cards-list" class="cards-list" role="list"></div>
+ 
+      <!-- Shown when deck is empty -->
+      <div id="empty-cards" class="empty-state" hidden>
+        <p class="empty-icon" aria-hidden="true">🃏</p>
+        <p>No cards in this deck yet.</p>
+        <button class="btn btn-primary" onclick="openCardModal()">Add a Card</button>
+      </div>
+ 
+    </section>
+ 
+    <!-- ── VIEW: STUDY ─────────────────────────────── -->
+    <section id="view-study" class="view" aria-label="Study mode" hidden>
+ 
+      <div class="view-header">
+        <button class="btn btn-ghost" onclick="exitStudy()">← Exit</button>
+        <div class="study-controls">
+          <button class="btn btn-sm btn-outline" onclick="shuffleCards()" aria-label="Shuffle cards">Shuffle</button>
+        </div>
+      </div>
+ 
+      <!-- Progress -->
+      <div class="study-progress" aria-live="polite">
+        <span id="study-counter">Card 1 of 10</span>
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+ 
+      <!-- Flip card -->
+      <div
+        id="flashcard"
+        class="flashcard"
+        onclick="flipCard()"
+        role="button"
+        tabindex="0"
+        aria-label="Flashcard — press Space or Enter to flip"
+        onkeydown="handleCardKey(event)"
+      >
+        <div class="flashcard-inner">
+          <div class="flashcard-front">
+            <span class="card-side-label">Front</span>
+            <p id="card-front-text"></p>
+          </div>
+          <div class="flashcard-back">
+            <span class="card-side-label">Back</span>
+            <p id="card-back-text"></p>
+          </div>
+        </div>
+      </div>
+ 
+      <p class="flip-hint" aria-hidden="true">Click card or press Space to flip</p>
+ 
+      <!-- Navigation -->
+      <div class="study-nav" role="group" aria-label="Card navigation">
+        <button class="btn btn-outline" id="btn-prev" onclick="prevCard()" aria-label="Previous card">← Prev</button>
+ 
+        <!-- Spaced repetition buttons (shown after flip) -->
+        <div id="sr-buttons" class="sr-buttons" hidden aria-label="Rate this card">
+          <button class="btn btn-sr btn-again" onclick="rateCard('again')">Again</button>
+          <button class="btn btn-sr btn-good" onclick="rateCard('good')">Good</button>
+          <button class="btn btn-sr btn-easy" onclick="rateCard('easy')">Easy</button>
+        </div>
+ 
+        <button class="btn btn-outline" id="btn-next" onclick="nextCard()" aria-label="Next card">Next →</button>
+      </div>
+ 
+      <!-- Session summary (shown at end of deck) -->
+      <div id="study-summary" class="study-summary" hidden>
+        <h3>Session Complete! 🎉</h3>
+        <div class="summary-stats">
+          <div class="stat">
+            <span class="stat-num" id="stat-again">0</span>
+            <span class="stat-label">Again</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" id="stat-good">0</span>
+            <span class="stat-label">Good</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" id="stat-easy">0</span>
+            <span class="stat-label">Easy</span>
+          </div>
+        </div>
+        <div class="summary-actions">
+          <button class="btn btn-primary" onclick="restartStudy()">Study Again</button>
+          <button class="btn btn-outline" onclick="exitStudy()">Back to Deck</button>
+        </div>
+      </div>
+ 
+    </section>
+ 
+  </main>
+ 
+  <!-- ========================
+       MODALS
+  ========================= -->
+ 
+  <!-- Overlay backdrop -->
+  <div id="modal-overlay" class="modal-overlay" hidden onclick="closeModal()" aria-hidden="true"></div>
+ 
+  <!-- ── MODAL: Create / Edit Deck ── -->
+  <div id="modal-deck" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-deck-title" hidden>
+    <div class="modal-header">
+      <h2 id="modal-deck-title">New Deck</h2>
+      <button class="modal-close" onclick="closeModal()" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="modal-body">
+      <label for="deck-name-input">Deck Name</label>
+      <input
+        type="text"
+        id="deck-name-input"
+        placeholder="e.g. JavaScript Fundamentals"
+        maxlength="80"
+        required
+      />
+      <label for="deck-desc-input">Description <span class="optional">(optional)</span></label>
+      <input
+        type="text"
+        id="deck-desc-input"
+        placeholder="What is this deck about?"
+        maxlength="160"
+      />
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDeck()">Save Deck</button>
+    </div>
+  </div>
+ 
+  <!-- ── MODAL: Create / Edit Card ── -->
+  <div id="modal-card" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-card-title" hidden>
+    <div class="modal-header">
+      <h2 id="modal-card-title">New Card</h2>
+      <button class="modal-close" onclick="closeModal()" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="modal-body">
+      <label for="card-front-input">Front (Question)</label>
+      <textarea
+        id="card-front-input"
+        placeholder="e.g. What is a closure?"
+        rows="3"
+        maxlength="500"
+        required
+      ></textarea>
+      <label for="card-back-input">Back (Answer)</label>
+      <textarea
+        id="card-back-input"
+        placeholder="e.g. A function that retains access to its outer scope..."
+        rows="3"
+        maxlength="500"
+        required
+      ></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCard()">Save Card</button>
+    </div>
+  </div>
+ 
+  <!-- ========================
+       TOAST NOTIFICATION
+  ========================= -->
+  <div id="toast" class="toast" role="alert" aria-live="assertive" hidden></div>
+ 
+</body>
+</html>

@@ -1,0 +1,7 @@
+//Step 1: DECLARE VARIABLES
+
+
+// Step 2: DEFINE FUNCTIONS
+
+
+// Step 3: CALL FUNCTION
