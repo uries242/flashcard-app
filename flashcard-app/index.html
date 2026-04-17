@@ -96,16 +96,18 @@
       </div>
 
       <!-- Flip card -->
-      <div id="flashcard" class="flashcard" onclick="flipCard()" role="button" tabindex="0"
-        aria-label="Flashcard — press Space or Enter to flip" onkeydown="handleCardKey(event)">
-        <div class="flashcard-inner">
-          <div class="flashcard-front">
-            <span class="card-side-label">Front</span>
-            <p id="card-front-text"></p>
-          </div>
-          <div class="flashcard-back">
-            <span class="card-side-label">Back</span>
-            <p id="card-back-text"></p>
+      <div class="flashcard-wrap">
+        <div id="flashcard" class="flashcard" onclick="flipCard()" role="button" tabindex="0"
+          aria-label="Flashcard — press Space or Enter to flip" onkeydown="handleCardKey(event)">
+          <div class="flashcard-inner">
+            <div class="flashcard-front">
+              <span class="card-side-label">Front</span>
+              <p id="card-front-text"></p>
+            </div>
+            <div class="flashcard-back">
+              <span class="card-side-label">Back</span>
+              <p id="card-back-text"></p>
+            </div>
           </div>
         </div>
       </div>
